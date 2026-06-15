@@ -6,17 +6,23 @@ import Link from 'next/link';
 import { motion, AnimatePresence, type Variants } from 'framer-motion';
 import { Share2, Plus, Minus } from 'lucide-react';
 import BagBlack from '@/assets/icons/bag-black.png';
+import McDonaldLogo from '@/assets/icons/McDonald.png';
+import JohnDoe48 from '@/assets/images/john-doe-48.png';
 import { useRestaurantDetail, useAddToCart } from '@/lib/query/hooks';
 import { useAuthStore } from '@/store/auth.store';
 import { useRouter } from 'next/navigation';
-import { formatCurrency, formatDate } from '@/lib/utils';
+import {
+  formatCurrency,
+  formatDate,
+  getDummyDistance,
+  getRestaurantLogo,
+} from '@/lib/utils';
 import { StarRating } from '@/components/shared/StarRating';
 import { MenuCardSkeleton } from '@/components/shared/Skeletons';
 import { toast } from '@/hooks/use-toast';
 import StarIcon from '@/assets/icons/star.png';
 import { FadeInStagger, FadeInItem } from '@/components/shared/FadeInStagger';
 import type { MenuItem } from '@/types';
-import { getDummyDistance } from '@/lib/utils';
 
 type Params = Promise<{ id: string }>;
 
@@ -42,6 +48,7 @@ export default function RestoDetailPage({ params }: { params: Params }) {
   const [visibleReviewCount, setVisibleReviewCount] = useState(4);
   const [heroIndex, setHeroIndex] = useState(0);
   const [heroDirection, setHeroDirection] = useState(0);
+  const [logoError, setLogoError] = useState(false);
 
   const { data: resto, isLoading, error } = useRestaurantDetail(id);
   const addToCart = useAddToCart();
@@ -68,9 +75,13 @@ export default function RestoDetailPage({ params }: { params: Params }) {
     setQuantities((p) => ({ ...p, [key]: 1 })); // tampilkan stepper segera
 
     try {
+      // Handle both numeric and string IDs (for mock data)
+      const restaurantId = isNaN(Number(id)) ? id : Number(id);
+      const menuId = isNaN(Number(item.id)) ? item.id : Number(item.id);
+
       await addToCart.mutateAsync({
-        restaurantId: Number(id),
-        menuId: Number(item.id),
+        restaurantId,
+        menuId,
         quantity: 1,
       });
       const name = item.foodName ?? item.name ?? 'Item';
@@ -135,6 +146,14 @@ export default function RestoDetailPage({ params }: { params: Params }) {
 
   const heroImages =
     resto?.images && resto.images.length > 0 ? resto.images : [placeholder];
+
+  // Use local McDonald logo if it's McDonald's, otherwise get logo from API or URL
+  const isMcDonald = resto?.name?.toLowerCase().includes('mcdonald');
+  const restaurantLogo = isMcDonald
+    ? McDonaldLogo
+    : resto?.logo
+      ? resto.logo
+      : getRestaurantLogo(resto?.logo, resto?.name);
 
   return (
     <div className='relative custom-container pt-20 md:pt-22 lg:pt-32 bg-white'>
@@ -256,14 +275,15 @@ export default function RestoDetailPage({ params }: { params: Params }) {
             <div className='flex h-22.5 w-22.5 lg:w-30 lg:h-30 shrink-0 items-center justify-center overflow-hidden rounded-full bg-orange-50 shadow-sm'>
               {isLoading ? (
                 <div className='h-full w-full animate-pulse bg-neutral-200' />
-              ) : resto?.logo ? (
+              ) : restaurantLogo && !logoError ? (
                 <Image
-                  src={resto.logo}
-                  alt={resto.name}
+                  src={restaurantLogo}
+                  alt={resto?.name ?? ''}
                   width={64}
                   height={64}
                   className='h-full w-full object-cover'
                   unoptimized
+                  onError={() => setLogoError(true)}
                 />
               ) : (
                 <span className='text-3xl'>🍔</span>
@@ -503,6 +523,7 @@ export default function RestoDetailPage({ params }: { params: Params }) {
                   const userName =
                     review.user?.name ?? review.userName ?? 'User';
                   const userAvatar = review.user?.avatar ?? review.userAvatar;
+
                   return (
                     <FadeInItem key={review.id ?? idx} index={idx % 4}>
                       <div className='flex flex-col gap-4 rounded-2xl bg-white p-4 shadow-card'>
@@ -518,7 +539,13 @@ export default function RestoDetailPage({ params }: { params: Params }) {
                                 unoptimized
                               />
                             ) : (
-                              <span className='text-4xl'>👤</span>
+                              <Image
+                                src={JohnDoe48}
+                                alt='User'
+                                width={58}
+                                height={58}
+                                className='h-full w-full object-cover'
+                              />
                             )}
                           </div>
                           <div className='flex flex-col justify-center'>

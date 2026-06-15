@@ -69,3 +69,22 @@ export function getDummyDistance(id: string | number): number {
   const val = (((safeN * 37) % 45) + 5) / 10;
   return Math.round(val * 10) / 10;
 }
+
+export function getRestaurantLogo(
+  logo: string | undefined,
+  name: string | undefined
+): string {
+  // If logo exists, return it
+  if (logo) return logo;
+
+  // Use brand logos for specific restaurants
+  const nameLower = name?.toLowerCase() ?? '';
+
+  if (nameLower.includes('kfc')) {
+    // KFC logo from CDN
+    return 'https://cdn2.iconfinder.com/data/icons/social-media-2285/512/Social_Media_Applications_14-512.png';
+  }
+
+  // Return empty string if no logo found
+  return '';
+}

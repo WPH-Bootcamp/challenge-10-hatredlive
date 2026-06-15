@@ -1,8 +1,10 @@
 import Link from 'next/link';
 import Image from 'next/image';
+import { useState } from 'react';
 import StarIcon from '@/assets/icons/star.png';
 import LocationIcon from '@/assets/icons/location.png';
-import { getDummyDistance } from '@/lib/utils';
+import McDonaldLogo from '@/assets/icons/McDonald.png';
+import { getDummyDistance, getRestaurantLogo } from '@/lib/utils';
 import type { Restaurant } from '@/types';
 
 interface RestaurantCardProps {
@@ -10,9 +12,18 @@ interface RestaurantCardProps {
 }
 
 export function RestaurantCard({ restaurant }: RestaurantCardProps) {
+  const [imageError, setImageError] = useState(false);
   const rating = restaurant.star ?? restaurant.rating;
   const location = restaurant.place ?? restaurant.location;
   const distance = restaurant.distance ?? getDummyDistance(restaurant.id);
+
+  // Use local McDonald logo if it's McDonald's, otherwise get logo from API or URL
+  const isMcDonald = restaurant.name?.toLowerCase().includes('mcdonald');
+  const logo = isMcDonald
+    ? McDonaldLogo
+    : restaurant.logo
+      ? restaurant.logo
+      : getRestaurantLogo(restaurant.logo, restaurant.name);
 
   return (
     <Link
@@ -27,14 +38,15 @@ export function RestaurantCard({ restaurant }: RestaurantCardProps) {
           height: 'clamp(90px, 8.333vw, 120px)',
         }}
       >
-        {restaurant.logo ? (
+        {logo && !imageError ? (
           <Image
-            src={restaurant.logo}
+            src={logo}
             alt={restaurant.name}
             width={120}
             height={120}
             className='w-full h-full object-cover'
             unoptimized
+            onError={() => setImageError(true)}
           />
         ) : (
           <span className='text-4xl'>🍔</span>

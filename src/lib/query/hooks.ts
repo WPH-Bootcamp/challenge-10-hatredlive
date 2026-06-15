@@ -72,6 +72,15 @@ export function useRecommended(params?: { page?: number; limit?: number }) {
   });
 }
 
+export function useInitializeSpecialRestaurants() {
+  return useQuery({
+    queryKey: ['initialize-special-restaurants'],
+    queryFn: () => restoApi.findAndCacheRestaurants(),
+    staleTime: 1000 * 60 * 10,
+    retry: 1,
+  });
+}
+
 export function useNearby(
   params?: { range?: number; limit?: number },
   enabled = true
