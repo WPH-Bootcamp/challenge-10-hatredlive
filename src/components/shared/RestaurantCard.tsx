@@ -3,7 +3,7 @@ import Image from 'next/image';
 import { useState } from 'react';
 import StarIcon from '@/assets/icons/star.png';
 import LocationIcon from '@/assets/icons/location.png';
-import McDonaldLogo from '@/assets/icons/McDonald.png';
+import McDonaldIcon from '@/assets/icons/McDonald.png';
 import { getDummyDistance, getRestaurantLogo } from '@/lib/utils';
 import type { Restaurant } from '@/types';
 
@@ -16,14 +16,7 @@ export function RestaurantCard({ restaurant }: RestaurantCardProps) {
   const rating = restaurant.star ?? restaurant.rating;
   const location = restaurant.place ?? restaurant.location;
   const distance = restaurant.distance ?? getDummyDistance(restaurant.id);
-
-  // Use local McDonald logo if it's McDonald's, otherwise get logo from API or URL
-  const isMcDonald = restaurant.name?.toLowerCase().includes('mcdonald');
-  const logo = isMcDonald
-    ? McDonaldLogo
-    : restaurant.logo
-      ? restaurant.logo
-      : getRestaurantLogo(restaurant.logo, restaurant.name);
+  const logo = getRestaurantLogo(restaurant.logo, restaurant.name);
 
   return (
     <Link
@@ -38,7 +31,15 @@ export function RestaurantCard({ restaurant }: RestaurantCardProps) {
           height: 'clamp(90px, 8.333vw, 120px)',
         }}
       >
-        {logo && !imageError ? (
+        {logo === 'mcd-logo' ? (
+          <Image
+            src={McDonaldIcon}
+            alt={restaurant.name}
+            width={120}
+            height={120}
+            className='w-full h-full object-cover'
+          />
+        ) : logo && !imageError ? (
           <Image
             src={logo}
             alt={restaurant.name}

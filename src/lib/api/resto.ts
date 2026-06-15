@@ -223,21 +223,20 @@ export async function getRecommended(params?: {
     // If not enough recommended items, fallback to getting all restaurants
     // Threshold: if we get less than 70% of requested limit
     const insufficientData = filteredRecommended.length < requestedLimit * 0.7;
-
+    
     if (insufficientData) {
       try {
         const allRestos = await getRestaurants({ limit: requestedLimit });
         // Remove McDonald and KFC to avoid duplicates
         const filtered = allRestos.filter(
-          (r) =>
-            String(r.id) !== String(mcdId) && String(r.id) !== String(kfcId)
+          (r) => String(r.id) !== String(mcdId) && String(r.id) !== String(kfcId)
         );
-
+        
         const result = [];
         if (mcdonaldCache) result.push(mcdonaldCache);
         result.push(...filtered);
         if (kfcCache) result.push(kfcCache);
-
+        
         return result;
       } catch {
         // Continue with original recommended if fallback fails
@@ -257,7 +256,7 @@ export async function getRecommended(params?: {
       const allRestos = await getRestaurants({ limit: requestedLimit });
       const mcdId = mcdonaldCache?.id;
       const kfcId = kfcCache?.id;
-
+      
       const filtered = allRestos.filter(
         (r) => String(r.id) !== String(mcdId) && String(r.id) !== String(kfcId)
       );
@@ -266,7 +265,7 @@ export async function getRecommended(params?: {
       if (mcdonaldCache) result.push(mcdonaldCache);
       result.push(...filtered);
       if (kfcCache) result.push(kfcCache);
-
+      
       return result;
     } catch {
       // Last resort: return cached McDonald's and KFC

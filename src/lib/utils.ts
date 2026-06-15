@@ -73,17 +73,17 @@ export function getDummyDistance(id: string | number): number {
 export function getRestaurantLogo(
   logo: string | undefined,
   name: string | undefined
-): string {
-  // If logo exists, return it
-  if (logo) return logo;
-
-  // Use brand logos for specific restaurants
+): string | null {
+  // Use brand logos for specific restaurants first
   const nameLower = name?.toLowerCase() ?? '';
 
-  if (nameLower.includes('kfc')) {
-    // KFC logo from CDN
-    return 'https://cdn2.iconfinder.com/data/icons/social-media-2285/512/Social_Media_Applications_14-512.png';
+  if (nameLower.includes('mcdonald')) {
+    // Return marker for McDonald's logo - will be handled by component
+    return 'mcd-logo';
   }
+
+  // If logo exists, return it (for KFC and other restaurants)
+  if (logo) return logo;
 
   // Return empty string if no logo found
   return '';

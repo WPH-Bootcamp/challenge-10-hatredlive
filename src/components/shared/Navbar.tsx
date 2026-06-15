@@ -13,7 +13,6 @@ import IconLogo from '@/assets/images/icon-logo.png';
 import IconLogoColor from '@/assets/images/icon-logo-color.png';
 import JohnDoe36 from '@/assets/images/john-doe-36.png';
 import JohnDoe48 from '@/assets/images/john-doe-48.png';
-import IconProfile from '@/assets/icons/Icon Profile.jpg';
 import MarkerPin from '@/assets/icons/marker-pin.png';
 import FileMyOrder from '@/assets/icons/file-myorder.png';
 import LogoutIcon from '@/assets/icons/arrow-circle-broken-left.png';

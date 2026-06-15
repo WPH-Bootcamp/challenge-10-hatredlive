@@ -123,7 +123,7 @@ export default function OrdersPage() {
                   {user?.avatar ? (
                     <Image
                       src={user.avatar}
-                      alt={user?.name ?? ''}
+                      alt={user.name ?? ''}
                       width={48}
                       height={48}
                       className='h-full w-full object-cover rounded-full'
